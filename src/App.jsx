@@ -31,7 +31,13 @@ function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/" replace />
+    if (user.role === "admin") {
+      return <Navigate to="/admin" replace />
+    } else if (user.role === "employee") {
+      return <Navigate to="/employee" replace />
+    } else {
+      return <Navigate to="/" replace />
+    }
   }
 
   return children
@@ -40,17 +46,20 @@ function ProtectedRoute({ children, allowedRoles }) {
 function App() {
   const { user } = useAuth()
 
-  console.log("[v0] App rendering, user:", user)
-
   return (
     <CartProvider>
       <Router>
         <Routes>
-          <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+          <Route path="/" element={<ClientMarketplace />} />
 
-          {/* Admin Routes */}
+          <Route path="/cart" element={<ClientCart />} />
+
+          {/* 🔐 Login */}
+          <Route path="/login" element={<Login />} />
+
+          {/* 👑 Admin Routes */}
           <Route
-            path="/"
+            path="/admin"
             element={
               <ProtectedRoute allowedRoles={["admin"]}>
                 <AdminDashboard />
@@ -114,7 +123,7 @@ function App() {
             }
           />
 
-          {/* Employee Routes */}
+          {/* 🧾 Employee Routes */}
           <Route
             path="/employee"
             element={
@@ -132,23 +141,7 @@ function App() {
             }
           />
 
-          {/* Client Routes */}
-          <Route
-            path="/marketplace"
-            element={
-              <ProtectedRoute allowedRoles={["client"]}>
-                <ClientMarketplace />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/cart"
-            element={
-              <ProtectedRoute allowedRoles={["client"]}>
-                <ClientCart />
-              </ProtectedRoute>
-            }
-          />
+          {/* 🛍️ Client Protected Routes */}
           <Route
             path="/orders"
             element={
@@ -157,6 +150,9 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          {/* ❓ Fallback para rutas inexistentes */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>
     </CartProvider>

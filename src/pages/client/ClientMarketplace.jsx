@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import ClientLayout from "../../components/layout/ClientLayout"
+import PublicLayout from "../../components/layout/PublicLayout"
 import { productService } from "../../services/productService"
 import { categoryService } from "../../services/categoryService"
 import { useCart } from "../../context/CartContext"
@@ -84,7 +84,7 @@ export default function ClientMarketplace() {
   }
 
   return (
-    <ClientLayout>
+    <PublicLayout>
       <div className="space-y-6">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">Bienvenido a nuestra Librería</h1>
@@ -193,6 +193,6 @@ export default function ClientMarketplace() {
           </Alert>
         </Snackbar>
       </div>
-    </ClientLayout>
+    </PublicLayout>
   )
 }

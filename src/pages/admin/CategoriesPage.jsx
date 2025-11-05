@@ -93,7 +93,7 @@ export default function CategoriesPage() {
 
   const showAlert = (message, type) => {
     setAlert({ show: true, message, type })
-    setTimeout(() => setAlert({ show: false, message: "", type: "success" }), 3000)
+    setTimeout(() => setAlert({ ...alert, show: false }), 3000)
   }
 
   return (

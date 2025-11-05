@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import ClientLayout from "../../components/layout/ClientLayout"
+import PublicLayout from "../../components/layout/PublicLayout"
 import { useCart } from "../../context/CartContext"
 import { useAuth } from "../../context/AuthContext"
 import { saleService } from "../../services/saleService"
@@ -54,6 +54,23 @@ export default function ClientCart() {
       return
     }
 
+    if (!user) {
+      localStorage.setItem("returnUrl", "/cart")
+      showAlert("Debes iniciar sesión para completar la compra", "warning")
+      setTimeout(() => {
+        navigate("/login")
+      }, 1500)
+      return
+    }
+
+    if (user.role !== "client") {
+      showAlert(
+        "Solo los clientes pueden realizar compras. Por favor, inicia sesión con una cuenta de cliente.",
+        "error",
+      )
+      return
+    }
+
     setProcessing(true)
 
     // Prepare sale data
@@ -92,22 +109,22 @@ export default function ClientCart() {
 
   if (cart.length === 0) {
     return (
-      <ClientLayout>
+      <PublicLayout>
         <div className="text-center py-16">
           <ShoppingBagIcon style={{ fontSize: 80 }} className="text-gray-400 mb-4" />
           <Typography variant="h5" className="mb-4">
             Tu carrito está vacío
           </Typography>
-          <Button variant="contained" onClick={() => navigate("/marketplace")}>
+          <Button variant="contained" onClick={() => navigate("/")}>
             Ir a la Tienda
           </Button>
         </div>
-      </ClientLayout>
+      </PublicLayout>
     )
   }
 
   return (
-    <ClientLayout>
+    <PublicLayout>
       <div className="space-y-6">
         <h1 className="text-3xl font-bold text-gray-900">Mi Carrito</h1>
 
@@ -237,7 +254,7 @@ export default function ClientCart() {
                   {processing ? "Procesando..." : "Finalizar Compra"}
                 </Button>
 
-                <Button variant="outlined" fullWidth onClick={() => navigate("/marketplace")}>
+                <Button variant="outlined" fullWidth onClick={() => navigate("/")}>
                   Seguir Comprando
                 </Button>
               </CardContent>
@@ -245,6 +262,6 @@ export default function ClientCart() {
           </div>
         </div>
       </div>
-    </ClientLayout>
+    </PublicLayout>
   )
 }

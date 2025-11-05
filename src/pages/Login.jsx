@@ -5,8 +5,6 @@ import { useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { Book, Mail, Lock, AlertCircle } from "lucide-react"
 
-console.log("[v0] Login component loading...")
-
 function Login() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -20,18 +18,35 @@ function Login() {
     setError("")
     setLoading(true)
 
-    console.log("[v0] Submitting login form...")
     const result = await login(email, password)
 
     if (result.success) {
-      console.log("[v0] Login successful, redirecting...")
-      // Redirect based on role
-      if (result.user.role === "admin") {
-        navigate("/")
-      } else if (result.user.role === "employee") {
-        navigate("/employee")
-      } else if (result.user.role === "client") {
-        navigate("/marketplace")
+      const returnUrl = localStorage.getItem("returnUrl")
+
+      if (returnUrl) {
+        localStorage.removeItem("returnUrl")
+        // Only redirect to cart if user is a client
+        if (result.user.role === "client") {
+          navigate(returnUrl)
+        } else {
+          // Non-client users go to their respective dashboards
+          setError("Solo los clientes pueden realizar compras. Redirigiendo a tu panel...")
+          setTimeout(() => {
+            if (result.user.role === "admin") {
+              navigate("/admin")
+            } else if (result.user.role === "employee") {
+              navigate("/employee")
+            }
+          }, 2000)
+        }
+      } else {
+        if (result.user.role === "admin") {
+          navigate("/admin")
+        } else if (result.user.role === "employee") {
+          navigate("/employee")
+        } else if (result.user.role === "client") {
+          navigate("/")
+        }
       }
     } else {
       setError(result.message)
@@ -39,8 +54,6 @@ function Login() {
 
     setLoading(false)
   }
-
-  console.log("[v0] Login component rendering")
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
@@ -117,21 +130,6 @@ function Login() {
             </button>
           </form>
 
-          {/* Demo Credentials */}
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <p className="text-xs text-gray-500 text-center mb-3">Credenciales de prueba:</p>
-            <div className="space-y-2 text-xs text-gray-600">
-              <div className="bg-gray-50 p-2 rounded">
-                <strong>Admin:</strong> admin@libreria.com / admin123
-              </div>
-              <div className="bg-gray-50 p-2 rounded">
-                <strong>Empleado:</strong> empleado@libreria.com / empleado123
-              </div>
-              <div className="bg-gray-50 p-2 rounded">
-                <strong>Cliente:</strong> cliente@libreria.com / cliente123
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

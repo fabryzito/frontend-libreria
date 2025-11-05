@@ -1,85 +1,44 @@
-// Service for Sale operations - Ready to connect to backend API
-import { mockSales } from "./mockData"
-
-// Simulated API delay
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-// In-memory storage for sales (simulates database)
-const sales = [...mockSales]
-let nextId = Math.max(...sales.map((s) => s.id)) + 1
+import { apiRequest } from "../config/api"
 
 export const saleService = {
   // Get all sales
   async getAll() {
-    await delay(300)
-    return { success: true, data: sales }
+    return await apiRequest("/sales")
   },
 
   // Get sale by ID
   async getById(id) {
-    await delay(200)
-    const sale = sales.find((s) => s.id === Number.parseInt(id))
-    if (!sale) {
-      return { success: false, error: "Venta no encontrada" }
-    }
-    return { success: true, data: sale }
+    return await apiRequest(`/sales/${id}`)
   },
 
   // Get sales by client
   async getByClient(clientId) {
-    await delay(300)
-    const filtered = sales.filter((s) => s.clientId === Number.parseInt(clientId))
-    return { success: true, data: filtered }
+    return await apiRequest(`/sales?clientId=${clientId}`)
   },
 
   // Get sales by date range
   async getByDateRange(startDate, endDate) {
-    await delay(300)
-    const filtered = sales.filter((s) => s.date >= startDate && s.date <= endDate)
-    return { success: true, data: filtered }
+    return await apiRequest(`/sales?startDate=${startDate}&endDate=${endDate}`)
   },
 
   // Create new sale
   async create(saleData) {
-    await delay(400)
-    const newSale = {
-      id: nextId++,
-      ...saleData,
-      date: new Date().toISOString().split("T")[0],
-      status: "completed",
-    }
-    sales.push(newSale)
-    return { success: true, data: newSale }
+    return await apiRequest("/sales", {
+      method: "POST",
+      body: JSON.stringify(saleData),
+    })
   },
 
   // Update sale status
   async updateStatus(id, status) {
-    await delay(300)
-    const index = sales.findIndex((s) => s.id === Number.parseInt(id))
-    if (index === -1) {
-      return { success: false, error: "Venta no encontrada" }
-    }
-    sales[index].status = status
-    return { success: true, data: sales[index] }
+    return await apiRequest(`/sales/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    })
   },
 
   // Get sales statistics
   async getStatistics() {
-    await delay(300)
-    const totalSales = sales.length
-    const totalRevenue = sales.reduce((sum, sale) => sum + sale.total, 0)
-    const completedSales = sales.filter((s) => s.status === "completed").length
-    const pendingSales = sales.filter((s) => s.status === "pending").length
-
-    return {
-      success: true,
-      data: {
-        totalSales,
-        totalRevenue,
-        completedSales,
-        pendingSales,
-        averageSale: totalSales > 0 ? totalRevenue / totalSales : 0,
-      },
-    }
+    return await apiRequest("/sales/statistics")
   },
 }

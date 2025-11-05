@@ -127,18 +127,18 @@ export default function ProductsPage() {
       return
     }
 
-    // Get category and provider names
-    const category = categories.find((c) => c.id === Number.parseInt(formData.category))
-    const provider = providers.find((p) => p.id === Number.parseInt(formData.provider))
+    const category = categories.find((c) => c.id === formData.category)
+    const provider = providers.find((p) => p.id === formData.provider)
 
     const productData = {
-      ...formData,
-      categoryName: category?.name || "",
-      providerName: provider?.name || "",
+      name: formData.name,
+      brand: formData.brand,
+      description: formData.description,
+      image: formData.image,
       price: Number.parseFloat(formData.price),
       stock: Number.parseInt(formData.stock),
-      category: Number.parseInt(formData.category),
-      provider: Number.parseInt(formData.provider),
+      category: formData.category, // Send as string ObjectId
+      provider: formData.provider, // Send as string ObjectId
     }
 
     const result = editingProduct
@@ -179,7 +179,7 @@ export default function ProductsPage() {
 
   const showAlert = (message, type) => {
     setAlert({ show: true, message, type })
-    setTimeout(() => setAlert({ show: false, message: "", type: "success" }), 3000)
+    setTimeout(() => setAlert({ ...alert, show: false }), 3000)
   }
 
   const getStockStatus = (stock) => {
