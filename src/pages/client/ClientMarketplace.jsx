@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom"
 import PublicLayout from "../../components/layout/PublicLayout"
 import { productService } from "../../services/productService"
 import { categoryService } from "../../services/categoryService"
-import { useCart } from "../../context/CartContext"
+import { useCartStore } from "../../store/cartStore"
 import {
   Card,
   CardContent,
@@ -28,7 +28,7 @@ import { Search as SearchIcon, ShoppingCart as ShoppingCartIcon } from "@mui/ico
 
 export default function ClientMarketplace() {
   const navigate = useNavigate()
-  const { addToCart } = useCart()
+  const { addToCart } = useCartStore()
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)

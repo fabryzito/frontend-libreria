@@ -1,5 +1,5 @@
 // API Configuration
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+const API_BASE_URL = import.meta.env.VITE_API_URL 
 
 // Helper function to handle API requests with credentials (cookies)
 export const apiRequest = async (endpoint, options = {}) => {
@@ -16,17 +16,30 @@ export const apiRequest = async (endpoint, options = {}) => {
 
   try {
     const response = await fetch(url, config)
-    const data = await response.json()
+
+    let data
+    try {
+      data = await response.json()
+    } catch (e) {
+      // If response is not JSON, create error object
+      data = { success: false, error: response.statusText || "Error desconocido" }
+    }
 
     if (!response.ok) {
-      throw new Error(data.message || "Error en la petición")
+      const error = new Error(data.error || data.message || "Error en la petición")
+      error.response = data
+      error.status = response.status
+      throw error
     }
 
     return data
   } catch (error) {
-    console.error("API Error:", error)
-    throw error
+    console.error("[v0] API Error:", error.message)
+    return {
+      success: false,
+      error: error.response?.error || error.message || "Error en la conexión",
+    }
   }
 }
 
-export default API_BASE_URL
+export { API_BASE_URL }

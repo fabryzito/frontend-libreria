@@ -17,8 +17,11 @@ import {
   CircularProgress,
   Chip,
   TextField,
+  Select,
+  MenuItem,
+  FormControl,
 } from "@mui/material"
-import { Visibility as VisibilityIcon, CheckCircle as CheckCircleIcon } from "@mui/icons-material"
+import { Visibility as VisibilityIcon } from "@mui/icons-material"
 
 export default function SalesPage() {
   const [sales, setSales] = useState([])
@@ -26,6 +29,7 @@ export default function SalesPage() {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false)
   const [viewingSale, setViewingSale] = useState(null)
   const [dateFilter, setDateFilter] = useState({ start: "", end: "" })
+  const [updateStatuses, setUpdateStatuses] = useState({})
 
   useEffect(() => {
     loadSales()
@@ -52,6 +56,20 @@ export default function SalesPage() {
     }
   }
 
+  const handleUpdateOrderStatus = async (id, deliveryMethod) => {
+    const newStatus = updateStatuses[id]
+    if (!newStatus) return
+
+    const result = await saleService.updateOrderStatus(id, newStatus)
+    if (result.success) {
+      setUpdateStatuses({ ...updateStatuses, [id]: null })
+      loadSales()
+      if (viewingSale && viewingSale.id === id) {
+        setViewingSale({ ...viewingSale, orderStatus: newStatus })
+      }
+    }
+  }
+
   const handleFilterByDate = async () => {
     if (dateFilter.start && dateFilter.end) {
       const result = await saleService.getByDateRange(dateFilter.start, dateFilter.end)
@@ -63,12 +81,35 @@ export default function SalesPage() {
     }
   }
 
+  const getValidOrderStatuses = (deliveryMethod) => {
+    if (deliveryMethod === "home_delivery") {
+      return ["En preparación", "En envío", "Entregado"]
+    } else if (deliveryMethod === "local_pickup") {
+      return ["En preparación", "Preparado", "Entregado"]
+    }
+    return []
+  }
+
   const getStatusColor = (status) => {
     return status === "completed" ? "success" : "warning"
   }
 
   const getStatusLabel = (status) => {
     return status === "completed" ? "Completado" : "Pendiente"
+  }
+
+  const getOrderStatusColor = (orderStatus) => {
+    switch (orderStatus) {
+      case "En preparación":
+        return "warning"
+      case "En envío":
+      case "Preparado":
+        return "info"
+      case "Entregado":
+        return "success"
+      default:
+        return "default"
+    }
   }
 
   const getPaymentMethodLabel = (method) => {
@@ -81,11 +122,15 @@ export default function SalesPage() {
     return methods[method] || method
   }
 
+  const getDeliveryMethodLabel = (method) => {
+    return method === "home_delivery" ? "Envío a Domicilio" : "Retiro en Local"
+  }
+
   return (
     <AdminLayout>
       <div className="space-y-6">
         <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold text-gray-900">Ventas</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Gestión de Ventas</h1>
         </div>
 
         <div className="flex gap-4 items-end">
@@ -122,11 +167,12 @@ export default function SalesPage() {
                 <TableRow className="bg-gray-50">
                   <TableCell className="font-semibold">ID</TableCell>
                   <TableCell className="font-semibold">Cliente</TableCell>
+                  <TableCell className="font-semibold">Email</TableCell>
                   <TableCell className="font-semibold">Fecha</TableCell>
-                  <TableCell className="font-semibold">Productos</TableCell>
+                  <TableCell className="font-semibold">Tipo Entrega</TableCell>
                   <TableCell className="font-semibold">Total</TableCell>
-                  <TableCell className="font-semibold">Método de Pago</TableCell>
-                  <TableCell className="font-semibold">Estado</TableCell>
+                  <TableCell className="font-semibold">Estado Pedido</TableCell>
+                  <TableCell className="font-semibold">Cambiar Estado</TableCell>
                   <TableCell className="font-semibold" align="center">
                     Acciones
                   </TableCell>
@@ -136,28 +182,49 @@ export default function SalesPage() {
                 {sales.map((sale) => (
                   <TableRow key={sale.id} hover>
                     <TableCell>{sale.id}</TableCell>
-                    <TableCell className="font-medium">{sale.clientName}</TableCell>
+                    <TableCell className="font-medium">{sale.userName}</TableCell>
+                    <TableCell>{sale.userEmail}</TableCell>
                     <TableCell>{sale.date}</TableCell>
-                    <TableCell>{sale.products.reduce((sum, p) => sum + p.quantity, 0)} items</TableCell>
+                    <TableCell>{getDeliveryMethodLabel(sale.deliveryMethod)}</TableCell>
                     <TableCell className="font-bold text-blue-600">${sale.total.toFixed(2)}</TableCell>
-                    <TableCell>{getPaymentMethodLabel(sale.paymentMethod)}</TableCell>
                     <TableCell>
-                      <Chip label={getStatusLabel(sale.status)} color={getStatusColor(sale.status)} size="small" />
+                      <Chip
+                        label={sale.orderStatus || "Sin estado"}
+                        color={getOrderStatusColor(sale.orderStatus)}
+                        size="small"
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2 items-center">
+                        <FormControl size="small" style={{ minWidth: 120 }}>
+                          <Select
+                            value={updateStatuses[sale.id] || ""}
+                            onChange={(e) => setUpdateStatuses({ ...updateStatuses, [sale.id]: e.target.value })}
+                            displayEmpty
+                          >
+                            <MenuItem value="">Seleccionar</MenuItem>
+                            {getValidOrderStatuses(sale.deliveryMethod).map((status) => (
+                              <MenuItem key={status} value={status}>
+                                {status}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
+                        <Button
+                          size="small"
+                          variant="contained"
+                          color="primary"
+                          onClick={() => handleUpdateOrderStatus(sale.id, sale.deliveryMethod)}
+                          disabled={!updateStatuses[sale.id]}
+                        >
+                          Actualizar
+                        </Button>
+                      </div>
                     </TableCell>
                     <TableCell align="center">
                       <IconButton color="info" size="small" onClick={() => handleViewSale(sale)}>
                         <VisibilityIcon />
                       </IconButton>
-                      {sale.status === "pending" && (
-                        <IconButton
-                          color="success"
-                          size="small"
-                          onClick={() => handleUpdateStatus(sale.id, "completed")}
-                          title="Marcar como completado"
-                        >
-                          <CheckCircleIcon />
-                        </IconButton>
-                      )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -176,21 +243,25 @@ export default function SalesPage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Cliente</p>
-                  <p className="font-semibold">{viewingSale.clientName}</p>
+                  <p className="font-semibold">{viewingSale.userName}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500">Email</p>
+                  <p className="font-semibold">{viewingSale.userEmail}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Fecha</p>
                   <p className="font-semibold">{viewingSale.date}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Método de Pago</p>
-                  <p className="font-semibold">{getPaymentMethodLabel(viewingSale.paymentMethod)}</p>
+                  <p className="text-sm text-gray-500">Método de Entrega</p>
+                  <p className="font-semibold">{getDeliveryMethodLabel(viewingSale.deliveryMethod)}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Estado</p>
+                  <p className="text-sm text-gray-500">Estado del Pedido</p>
                   <Chip
-                    label={getStatusLabel(viewingSale.status)}
-                    color={getStatusColor(viewingSale.status)}
+                    label={viewingSale.orderStatus || "Sin estado"}
+                    color={getOrderStatusColor(viewingSale.orderStatus)}
                     size="small"
                   />
                 </div>
@@ -198,7 +269,26 @@ export default function SalesPage() {
                   <p className="text-sm text-gray-500">Total</p>
                   <p className="font-bold text-xl text-blue-600">${viewingSale.total.toFixed(2)}</p>
                 </div>
+                {viewingSale.shippingCost > 0 && (
+                  <div>
+                    <p className="text-sm text-gray-500">Cargo de Envío</p>
+                    <p className="font-semibold text-green-600">${viewingSale.shippingCost.toFixed(2)}</p>
+                  </div>
+                )}
               </div>
+
+              {viewingSale.deliveryAddress && (
+                <div className="border-t pt-4">
+                  <p className="text-sm text-gray-500 mb-2">Dirección de Entrega</p>
+                  <div className="bg-gray-50 p-3 rounded text-sm">
+                    <p>{viewingSale.deliveryAddress.street}</p>
+                    <p>
+                      {viewingSale.deliveryAddress.city}, {viewingSale.deliveryAddress.postalCode}
+                    </p>
+                    <p>{viewingSale.deliveryAddress.country}</p>
+                  </div>
+                </div>
+              )}
 
               <div>
                 <p className="text-sm text-gray-500 mb-2">Productos</p>

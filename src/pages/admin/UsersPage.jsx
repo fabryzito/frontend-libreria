@@ -92,7 +92,12 @@ export default function UsersPage() {
       return
     }
 
-    const result = editingUser ? await userService.update(editingUser.id, formData) : await userService.create(formData)
+    const dataToSend =
+      editingUser && !formData.password ? { name: formData.name, email: formData.email, role: formData.role } : formData
+
+    const result = editingUser
+      ? await userService.update(editingUser.id, dataToSend)
+      : await userService.create(formData)
 
     if (result.success) {
       showAlert(editingUser ? "Usuario actualizado correctamente" : "Usuario creado correctamente", "success")

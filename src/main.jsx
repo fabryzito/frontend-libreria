@@ -2,17 +2,27 @@ import React from "react"
 import ReactDOM from "react-dom/client"
 import App from "./App.jsx"
 import "./index.css"
-import { AuthProvider } from "./context/AuthContext.jsx"
+import { useAuthStore } from "./store/authStore"
 
-console.log("[v0] main.jsx starting...")
-console.log("[v0] Root element:", document.getElementById("root"))
+const initializeApp = async () => {
+  const root = document.getElementById("root")
+  if (!root) {
+    console.error("[v0] Root element not found")
+    return
+  }
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <AuthProvider>
+  // Initialize auth store
+  const { initializeAuth } = useAuthStore.getState()
+  await initializeAuth()
+
+  // Render app after auth is initialized
+  ReactDOM.createRoot(root).render(
+    <React.StrictMode>
       <App />
-    </AuthProvider>
-  </React.StrictMode>,
-)
+    </React.StrictMode>,
+  )
+}
 
-console.log("[v0] React app mounted")
+initializeApp().catch((error) => {
+  console.error("[v0] Failed to initialize app:", error)
+})

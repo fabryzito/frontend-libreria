@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import ClientLayout from "../../components/layout/ClientLayout"
-import { useAuth } from "../../context/AuthContext"
+import { useAuthStore } from "../../store/authStore"
 import { saleService } from "../../services/saleService"
 import {
   Typography,
@@ -20,20 +20,36 @@ import {
 import { ExpandMore as ExpandMoreIcon, Receipt as ReceiptIcon } from "@mui/icons-material"
 
 export default function ClientOrders() {
-  const { user } = useAuth()
+  const { user } = useAuthStore()
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     loadOrders()
-  }, [])
+  }, [user])
+
+  useEffect(() => {
+    if (!orders.length) return
+
+    const interval = setInterval(() => {
+      loadOrders()
+    }, 5000) // Poll every 5 seconds
+
+    return () => {
+      clearInterval(interval)
+    }
+  }, [orders.length])
 
   const loadOrders = async () => {
+    if (!user) {
+      return
+    }
     setLoading(true)
-    const result = await saleService.getByClient(user.id)
+    const result = await saleService.getByUser(user.id)
     if (result.success) {
       // Sort by date descending
-      setOrders(result.data.sort((a, b) => new Date(b.date) - new Date(a.date)))
+      const sortedOrders = result.data.sort((a, b) => new Date(b.date) - new Date(a.date))
+      setOrders(sortedOrders)
     }
     setLoading(false)
   }
@@ -54,6 +70,20 @@ export default function ClientOrders() {
       transfer: "Transferencia",
     }
     return methods[method] || method
+  }
+
+  const getOrderStatusColor = (orderStatus) => {
+    const colors = {
+      "En preparación": "warning",
+      "En envío": "info",
+      Preparado: "info",
+      Entregado: "success",
+    }
+    return colors[orderStatus] || "default"
+  }
+
+  const getDeliveryMethodLabel = (method) => {
+    return method === "home_delivery" ? "Envío a Domicilio" : "Retiro en Local"
   }
 
   if (loading) {
@@ -97,7 +127,7 @@ export default function ClientOrders() {
                     </Typography>
                   </div>
                   <div className="flex items-center gap-4">
-                    <Chip label={getStatusLabel(order.status)} color={getStatusColor(order.status)} size="small" />
+                    <Chip label={order.orderStatus} color={getOrderStatusColor(order.orderStatus)} size="small" />
                     <Typography className="font-bold text-blue-600">${order.total.toFixed(2)}</Typography>
                   </div>
                 </div>
@@ -109,6 +139,7 @@ export default function ClientOrders() {
                       <Typography variant="body2" color="textSecondary">
                         Método de Pago
                       </Typography>
+                      {/* Updated to use getPaymentMethodLabel */}
                       <Typography className="font-semibold">{getPaymentMethodLabel(order.paymentMethod)}</Typography>
                     </div>
                     <div>
@@ -119,7 +150,39 @@ export default function ClientOrders() {
                         {order.products.reduce((sum, p) => sum + p.quantity, 0)} unidades
                       </Typography>
                     </div>
+                    <div>
+                      <Typography variant="body2" color="textSecondary">
+                        Método de Entrega
+                      </Typography>
+                      <Typography className="font-semibold">{getDeliveryMethodLabel(order.deliveryMethod)}</Typography>
+                    </div>
+                    <div>
+                      <Typography variant="body2" color="textSecondary">
+                        Cargo de Envío
+                      </Typography>
+                      <Typography className="font-semibold">
+                        {order.shippingCost > 0 ? `$${order.shippingCost.toFixed(2)}` : "Gratis"}
+                      </Typography>
+                    </div>
                   </div>
+
+                  {order.deliveryAddress && (
+                    <div className="bg-gray-50 p-4 rounded-lg">
+                      <Typography variant="body2" color="textSecondary" className="mb-2">
+                        Dirección de Entrega
+                      </Typography>
+                      <Typography className="font-semibold">{order.deliveryAddress.street}</Typography>
+                      <Typography className="text-sm">
+                        {order.deliveryAddress.city}, {order.deliveryAddress.postalCode}
+                      </Typography>
+                      <Typography className="text-sm">{order.deliveryAddress.country}</Typography>
+                      {order.deliveryAddress.notes && (
+                        <Typography className="text-sm text-gray-600 mt-2">
+                          Notas: {order.deliveryAddress.notes}
+                        </Typography>
+                      )}
+                    </div>
+                  )}
 
                   <Table size="small">
                     <TableHead>

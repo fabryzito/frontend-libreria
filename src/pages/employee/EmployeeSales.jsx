@@ -127,7 +127,7 @@ export default function EmployeeSales() {
                 {sales.map((sale) => (
                   <TableRow key={sale.id} hover>
                     <TableCell>{sale.id}</TableCell>
-                    <TableCell className="font-medium">{sale.clientName}</TableCell>
+                    <TableCell className="font-medium">{sale.userName}</TableCell>
                     <TableCell>{sale.date}</TableCell>
                     <TableCell>{sale.products.reduce((sum, p) => sum + p.quantity, 0)} items</TableCell>
                     <TableCell className="font-bold text-blue-600">${sale.total.toFixed(2)}</TableCell>
@@ -157,7 +157,7 @@ export default function EmployeeSales() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Cliente</p>
-                  <p className="font-semibold">{viewingSale.clientName}</p>
+                  <p className="font-semibold">{viewingSale.userName}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Fecha</p>

@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { useAuth } from "../../context/AuthContext"
-import { useCart } from "../../context/CartContext"
+import { useAuthStore } from "../../store/authStore"
+import { useCartStore } from "../../store/cartStore"
 import { AppBar, Toolbar, Typography, IconButton, Badge, Menu, MenuItem, Container, Button } from "@mui/material"
 import {
   ShoppingCart as ShoppingCartIcon,
@@ -14,8 +14,8 @@ import {
 
 export default function ClientLayout({ children }) {
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
-  const { getCartItemsCount } = useCart()
+  const { user, logout } = useAuthStore()
+  const { getCartItemsCount } = useCartStore()
   const [anchorEl, setAnchorEl] = useState(null)
 
   const handleMenu = (event) => {

@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { useAuth } from "../../context/AuthContext"
-import { useCart } from "../../context/CartContext"
+import { useAuthStore } from "../../store/authStore"
+import { useCartStore } from "../../store/cartStore"
 import { AppBar, Toolbar, Typography, Button, IconButton, Badge, Menu, MenuItem, Container } from "@mui/material"
 import {
   ShoppingCart as ShoppingCartIcon,
@@ -13,8 +13,8 @@ import {
 
 export default function PublicLayout({ children }) {
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
-  const { getCartItemsCount } = useCart()
+  const { user, logout } = useAuthStore()
+  const { getCartItemsCount } = useCartStore()
   const [anchorEl, setAnchorEl] = useState(null)
 
   const handleMenu = (event) => {
@@ -33,9 +33,9 @@ export default function PublicLayout({ children }) {
 
   const handleDashboard = () => {
     handleClose()
-    if (user.role === "admin") {
+    if (user?.role === "admin") {
       navigate("/admin")
-    } else if (user.role === "employee") {
+    } else if (user?.role === "employee") {
       navigate("/employee")
     } else {
       navigate("/orders")

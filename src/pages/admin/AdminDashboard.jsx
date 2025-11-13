@@ -6,7 +6,6 @@ import AdminLayout from "../../components/layout/AdminLayout"
 import { saleService } from "../../services/saleService"
 import { productService } from "../../services/productService"
 import { userService } from "../../services/userService"
-import { clientService } from "../../services/clientService"
 import {
   Card,
   CardContent,
@@ -34,6 +33,7 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState(null)
   const [recentSales, setRecentSales] = useState([])
   const [lowStockProducts, setLowStockProducts] = useState([])
+  const [usersResult, setUsersResult] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -43,20 +43,20 @@ export default function AdminDashboard() {
   const loadDashboardData = async () => {
     setLoading(true)
 
-    const [salesStats, salesResult, productsResult, usersResult, clientsResult] = await Promise.all([
+    const [salesStats, salesResult, productsResult, usersResult] = await Promise.all([
       saleService.getStatistics(),
       saleService.getAll(),
       productService.getAll(),
       userService.getAll(),
-      clientService.getAll(),
     ])
+
+    setUsersResult(usersResult)
 
     if (salesStats.success && salesResult.success && productsResult.success && usersResult.success) {
       setStats({
         ...salesStats.data,
         totalProducts: productsResult.data.length,
         totalUsers: usersResult.data.length,
-        totalClients: clientsResult.data.length,
         lowStockProducts: productsResult.data.filter((p) => p.stock < 10).length,
       })
 
@@ -165,21 +165,18 @@ export default function AdminDashboard() {
           </Grid>
 
           <Grid item xs={12} sm={6} md={3}>
-            <Card
-              className="hover:shadow-lg transition-shadow cursor-pointer"
-              onClick={() => navigate("/admin/clients")}
-            >
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/admin/users")}>
               <CardContent>
                 <div className="flex items-center justify-between">
                   <div>
                     <Typography color="textSecondary" gutterBottom>
-                      Clientes
+                      Usuarios
                     </Typography>
                     <Typography variant="h4" className="font-bold">
-                      {stats?.totalClients || 0}
+                      {stats?.totalUsers || 0}
                     </Typography>
                     <Typography variant="body2" className="text-gray-600">
-                      {stats?.totalUsers || 0} usuarios totales
+                      Clientes: {usersResult?.data?.filter((u) => u.role === "client").length || 0}
                     </Typography>
                   </div>
                   <PeopleIcon className="text-indigo-500" style={{ fontSize: 48 }} />
@@ -319,21 +316,6 @@ export default function AdminDashboard() {
                     </Typography>
                     <Typography variant="body2" color="textSecondary">
                       Consultar y gestionar ventas
-                    </Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <Card
-                  className="bg-purple-50 hover:bg-purple-100 cursor-pointer transition-colors"
-                  onClick={() => navigate("/admin/clients")}
-                >
-                  <CardContent>
-                    <Typography variant="h6" className="font-semibold text-purple-700">
-                      Gestionar Clientes
-                    </Typography>
-                    <Typography variant="body2" color="textSecondary">
-                      Ver y administrar clientes
                     </Typography>
                   </CardContent>
                 </Card>

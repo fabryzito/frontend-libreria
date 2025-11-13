@@ -2,14 +2,13 @@
 
 import { useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { useAuth } from "../../context/AuthContext"
+import { useAuthStore } from "../../store/authStore"
 import {
   LayoutDashboard,
   Package,
   FolderTree,
   Truck,
   Users,
-  UserCircle,
   ShoppingCart,
   BarChart3,
   LogOut,
@@ -20,7 +19,7 @@ import {
 
 function AdminLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { user, logout } = useAuth()
+  const { user, logout } = useAuthStore()
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -29,16 +28,29 @@ function AdminLayout({ children }) {
     navigate("/login")
   }
 
-  const menuItems = [
-    { path: "/", icon: LayoutDashboard, label: "Dashboard" },
-    { path: "/admin/products", icon: Package, label: "Productos" },
-    { path: "/admin/categories", icon: FolderTree, label: "Categorías" },
-    { path: "/admin/providers", icon: Truck, label: "Proveedores" },
-    { path: "/admin/users", icon: Users, label: "Usuarios" },
-    { path: "/admin/clients", icon: UserCircle, label: "Clientes" },
-    { path: "/admin/sales", icon: ShoppingCart, label: "Ventas" },
-    { path: "/admin/reports", icon: BarChart3, label: "Reportes" },
-  ]
+  const getMenuItems = () => {
+    const allItems = [
+      { path: "/", icon: LayoutDashboard, label: "Dashboard" },
+      { path: "/admin/products", icon: Package, label: "Productos" },
+      { path: "/admin/categories", icon: FolderTree, label: "Categorías" },
+      { path: "/admin/providers", icon: Truck, label: "Proveedores" },
+      { path: "/admin/users", icon: Users, label: "Usuarios" },
+      { path: "/admin/sales", icon: ShoppingCart, label: "Ventas" },
+      { path: "/admin/reports", icon: BarChart3, label: "Reportes" },
+    ]
+
+    if (user?.role === "employee") {
+      return [
+        { path: "/employee", icon: LayoutDashboard, label: "Dashboard" },
+        { path: "/employee/sales", icon: ShoppingCart, label: "Ventas" },
+        { path: "/employee/reports", icon: BarChart3, label: "Reportes" },
+      ]
+    }
+
+    return allItems
+  }
+
+  const menuItems = getMenuItems()
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -56,7 +68,7 @@ function AdminLayout({ children }) {
             </div>
             <div>
               <h1 className="text-lg font-bold text-gray-900">Librería</h1>
-              <p className="text-xs text-gray-500">Panel Admin</p>
+              <p className="text-xs text-gray-500">{user?.role === "admin" ? "Panel Admin" : "Panel Empleado"}</p>
             </div>
           </div>
 

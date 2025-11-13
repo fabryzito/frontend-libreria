@@ -1,10 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import PublicLayout from "../../components/layout/PublicLayout"
-import { useCart } from "../../context/CartContext"
-import { useAuth } from "../../context/AuthContext"
+import { useCartStore } from "../../store/cartStore"
+import { useAuthStore } from "../../store/authStore"
 import { saleService } from "../../services/saleService"
 import {
   Card,
@@ -19,10 +19,6 @@ import {
   TableHead,
   TableRow,
   Paper,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Alert,
   Divider,
 } from "@mui/material"
@@ -31,15 +27,41 @@ import {
   Add as AddIcon,
   Remove as RemoveIcon,
   ShoppingBag as ShoppingBagIcon,
+  WifiOff as WifiOffIcon,
 } from "@mui/icons-material"
 
 export default function ClientCart() {
   const navigate = useNavigate()
-  const { user } = useAuth()
-  const { cart, removeFromCart, updateQuantity, clearCart, getCartTotal } = useCart()
-  const [paymentMethod, setPaymentMethod] = useState("credit_card")
+  const { user } = useAuthStore()
+  const { cart, removeFromCart, updateQuantity, clearCart, getCartTotal } = useCartStore()
+
+  const [isOnline, setIsOnline] = useState(true)
+  
+  const [deliveryMethod, setDeliveryMethod] = useState("home_delivery")
+  const [deliveryAddress, setDeliveryAddress] = useState({
+    street: "",
+    city: "",
+    postalCode: "",
+    country: "",
+    notes: "",
+  })
   const [alert, setAlert] = useState({ show: false, message: "", type: "success" })
   const [processing, setProcessing] = useState(false)
+
+  useEffect(() => {
+    setIsOnline(navigator.onLine)
+
+    const handleOnline = () => setIsOnline(true)
+    const handleOffline = () => setIsOnline(false)
+
+    window.addEventListener("online", handleOnline)
+    window.addEventListener("offline", handleOffline)
+
+    return () => {
+      window.removeEventListener("online", handleOnline)
+      window.removeEventListener("offline", handleOffline)
+    }
+  }, [])
 
   const handleQuantityChange = (productId, currentQuantity, change) => {
     const newQuantity = currentQuantity + change
@@ -51,6 +73,11 @@ export default function ClientCart() {
   const handleCheckout = async () => {
     if (cart.length === 0) {
       showAlert("El carrito está vacío", "error")
+      return
+    }
+
+    if (!isOnline) {
+      showAlert("No se detecta conexión a internet. Por favor revise su conexión antes de finalizar la compra", "error")
       return
     }
 
@@ -71,35 +98,47 @@ export default function ClientCart() {
       return
     }
 
+    if (deliveryMethod === "home_delivery") {
+      if (!deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.postalCode || !deliveryAddress.country) {
+        showAlert("Por favor completa todos los campos de la dirección de envío", "error")
+        return
+      }
+    }
+
     setProcessing(true)
 
-    // Prepare sale data
-    const saleData = {
-      clientId: user.id,
-      clientName: user.name,
-      products: cart.map((item) => ({
-        productId: item.id,
-        productName: item.name,
-        quantity: item.quantity,
-        price: item.price,
-      })),
-      total: getCartTotal(),
-      paymentMethod,
+    try {
+      const shippingCost = deliveryMethod === "home_delivery" ? 100 : 0
+
+      const saleData = {
+        products: cart.map((item) => ({
+          product: item.id,
+          quantity: item.quantity,
+        })),
+        paymentMethod: "credit_card",
+        deliveryMethod, // Include delivery method
+        deliveryAddress: deliveryMethod === "home_delivery" ? deliveryAddress : null, // Include address only for home delivery
+        shippingCost, // Include shipping cost
+      }
+
+      const result = await saleService.create(saleData)
+
+      if (result.success) {
+        showAlert("Compra realizada con éxito. Revisa tu email para el comprobante", "success")
+        clearCart()
+        setTimeout(() => {
+          navigate("/orders")
+        }, 2000)
+      } else {
+        const errorMsg = result.error || result.message || "Error al procesar la compra"
+        showAlert(errorMsg, "error")
+      }
+    } catch (error) {
+      console.error("[v0] Checkout error:", error)
+      showAlert(error.message || "Error inesperado al procesar la compra", "error")
+    } finally {
+      setProcessing(false)
     }
-
-    const result = await saleService.create(saleData)
-
-    if (result.success) {
-      showAlert("Compra realizada con éxito", "success")
-      clearCart()
-      setTimeout(() => {
-        navigate("/orders")
-      }, 2000)
-    } else {
-      showAlert(result.error || "Error al procesar la compra", "error")
-    }
-
-    setProcessing(false)
   }
 
   const showAlert = (message, type) => {
@@ -127,6 +166,15 @@ export default function ClientCart() {
     <PublicLayout>
       <div className="space-y-6">
         <h1 className="text-3xl font-bold text-gray-900">Mi Carrito</h1>
+
+        {!isOnline && (
+          <Alert severity="error" onClose={() => {}}>
+            <div className="flex items-center gap-2">
+              <WifiOffIcon fontSize="small" />
+              <span>No se detecta conexión a Internet. Por favor revise su conexión antes de finalizar la compra.</span>
+            </div>
+          </Alert>
+        )}
 
         {alert.show && (
           <Alert severity={alert.type} onClose={() => setAlert({ ...alert, show: false })}>
@@ -198,6 +246,133 @@ export default function ClientCart() {
                 </TableBody>
               </Table>
             </TableContainer>
+
+            <Card className="mt-6">
+              <CardContent className="p-6">
+                <Typography variant="h6" className="font-bold mb-4">
+                  Método de Entrega
+                </Typography>
+                <div className="space-y-3">
+                  <label className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                    <input
+                      type="radio"
+                      name="deliveryMethod"
+                      value="home_delivery"
+                      checked={deliveryMethod === "home_delivery"}
+                      onChange={(e) => setDeliveryMethod(e.target.value)}
+                      className="w-4 h-4"
+                    />
+                    <span className="ml-3">
+                      <Typography variant="body1" className="font-medium">
+                        Envío a Domicilio
+                      </Typography>
+                      <Typography variant="body2" color="textSecondary">
+                        Recibe tu pedido en tu dirección (cargo del envío: $100)
+                      </Typography>
+                    </span>
+                  </label>
+
+                  <label className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                    <input
+                      type="radio"
+                      name="deliveryMethod"
+                      value="local_pickup"
+                      checked={deliveryMethod === "local_pickup"}
+                      onChange={(e) => setDeliveryMethod(e.target.value)}
+                      className="w-4 h-4"
+                    />
+                    <span className="ml-3">
+                      <Typography variant="body1" className="font-medium">
+                        Retiro en Local
+                      </Typography>
+                      <Typography variant="body2" color="textSecondary">
+                        Recoge tu pedido en nuestro local sin costo adicional
+                      </Typography>
+                    </span>
+                  </label>
+                </div>
+              </CardContent>
+            </Card>
+
+            {deliveryMethod === "home_delivery" && (
+              <Card className="mt-6">
+                <CardContent className="p-6">
+                  <Typography variant="h6" className="font-bold mb-4">
+                    Dirección de Envío
+                  </Typography>
+                  <Alert severity="info" className="mb-4">
+                    <Typography variant="body2">El costo del envío ($100) corre por tu cuenta</Typography>
+                  </Alert>
+                  <div className="space-y-4">
+                    <div>
+                      <Typography variant="body2" className="font-medium mb-1">
+                        Calle y Número *
+                      </Typography>
+                      <input
+                        type="text"
+                        placeholder="Ej: Avenida Principal 123"
+                        value={deliveryAddress.street}
+                        onChange={(e) => setDeliveryAddress({ ...deliveryAddress, street: e.target.value })}
+                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Typography variant="body2" className="font-medium mb-1">
+                          Ciudad *
+                        </Typography>
+                        <input
+                          type="text"
+                          placeholder="Ej: Buenos Aires"
+                          value={deliveryAddress.city}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, city: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <Typography variant="body2" className="font-medium mb-1">
+                          Código Postal *
+                        </Typography>
+                        <input
+                          type="text"
+                          placeholder="Ej: 1425"
+                          value={deliveryAddress.postalCode}
+                          onChange={(e) => setDeliveryAddress({ ...deliveryAddress, postalCode: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <Typography variant="body2" className="font-medium mb-1">
+                        País *
+                      </Typography>
+                      <input
+                        type="text"
+                        placeholder="Ej: Argentina"
+                        value={deliveryAddress.country}
+                        onChange={(e) => setDeliveryAddress({ ...deliveryAddress, country: e.target.value })}
+                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+
+                    <div>
+                      <Typography variant="body2" className="font-medium mb-1">
+                        Notas Adicionales (Opcional)
+                      </Typography>
+                      <textarea
+                        placeholder="Ej: Apto 4B, cerca de la estación"
+                        value={deliveryAddress.notes || ""}
+                        onChange={(e) => setDeliveryAddress({ ...deliveryAddress, notes: e.target.value })}
+                        rows={3}
+                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           <div>
@@ -214,44 +389,38 @@ export default function ClientCart() {
                     <Typography>Subtotal:</Typography>
                     <Typography>${getCartTotal().toFixed(2)}</Typography>
                   </div>
-                  <div className="flex justify-between">
-                    <Typography>Envío:</Typography>
-                    <Typography className="text-green-600">Gratis</Typography>
-                  </div>
+                  {deliveryMethod === "home_delivery" && (
+                    <div className="flex justify-between">
+                      <Typography>Envío:</Typography>
+                      <Typography className="text-red-600">$100.00</Typography>
+                    </div>
+                  )}
+                  {deliveryMethod === "local_pickup" && (
+                    <div className="flex justify-between">
+                      <Typography>Envío:</Typography>
+                      <Typography className="text-green-600">Gratis</Typography>
+                    </div>
+                  )}
                   <Divider />
                   <div className="flex justify-between">
                     <Typography variant="h6" className="font-bold">
                       Total:
                     </Typography>
                     <Typography variant="h6" className="font-bold text-blue-600">
-                      ${getCartTotal().toFixed(2)}
+                      ${(deliveryMethod === "home_delivery" ? getCartTotal() + 100 : getCartTotal()).toFixed(2)}
                     </Typography>
                   </div>
                 </div>
-
-                <FormControl fullWidth>
-                  <InputLabel>Método de Pago</InputLabel>
-                  <Select
-                    value={paymentMethod}
-                    label="Método de Pago"
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                  >
-                    <MenuItem value="credit_card">Tarjeta de Crédito</MenuItem>
-                    <MenuItem value="debit_card">Tarjeta de Débito</MenuItem>
-                    <MenuItem value="cash">Efectivo</MenuItem>
-                    <MenuItem value="transfer">Transferencia</MenuItem>
-                  </Select>
-                </FormControl>
 
                 <Button
                   variant="contained"
                   fullWidth
                   size="large"
                   onClick={handleCheckout}
-                  disabled={processing}
+                  disabled={processing || !isOnline}
                   startIcon={<ShoppingBagIcon />}
                 >
-                  {processing ? "Procesando..." : "Finalizar Compra"}
+                  {!isOnline ? "Sin conexión a Internet" : processing ? "Procesando..." : "Finalizar Compra"}
                 </Button>
 
                 <Button variant="outlined" fullWidth onClick={() => navigate("/")}>

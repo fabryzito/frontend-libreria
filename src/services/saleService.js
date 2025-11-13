@@ -11,9 +11,9 @@ export const saleService = {
     return await apiRequest(`/sales/${id}`)
   },
 
-  // Get sales by client
-  async getByClient(clientId) {
-    return await apiRequest(`/sales?clientId=${clientId}`)
+  // Get sales by user
+  async getByUser(userId) {
+    return await apiRequest(`/sales?userId=${userId}`)
   },
 
   // Get sales by date range
@@ -21,12 +21,12 @@ export const saleService = {
     return await apiRequest(`/sales?startDate=${startDate}&endDate=${endDate}`)
   },
 
-  // Create new sale
   async create(saleData) {
-    return await apiRequest("/sales", {
+    const result = await apiRequest("/sales", {
       method: "POST",
       body: JSON.stringify(saleData),
     })
+    return result
   },
 
   // Update sale status
@@ -34,6 +34,13 @@ export const saleService = {
     return await apiRequest(`/sales/${id}/status`, {
       method: "PATCH",
       body: JSON.stringify({ status }),
+    })
+  },
+
+  async updateOrderStatus(id, orderStatus) {
+    return await apiRequest(`/sales/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ orderStatus }),
     })
   },
 

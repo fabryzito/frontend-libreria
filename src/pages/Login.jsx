@@ -1,57 +1,37 @@
 "use client"
 
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { useAuth } from "../context/AuthContext"
-import { Book, Mail, Lock, AlertCircle } from "lucide-react"
+import { useState, useEffect } from "react"
+import { useNavigate, Link } from "react-router-dom"
+import { useAuthStore } from "../store/authStore"
+import { Mail, Lock, AlertCircle } from "lucide-react" // Book ha sido eliminado
+
 
 function Login() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
-  const { login } = useAuth()
+  const { login, error: authError, user } = useAuthStore()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (user && !loading) {
+      // Redirect based on role
+      if (user.role === "admin") {
+        navigate("/admin", { replace: true })
+      } else if (user.role === "employee") {
+        navigate("/employee", { replace: true })
+      } else {
+        navigate("/", { replace: true })
+      }
+    }
+  }, [user, loading, navigate])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError("")
     setLoading(true)
 
     const result = await login(email, password)
-
-    if (result.success) {
-      const returnUrl = localStorage.getItem("returnUrl")
-
-      if (returnUrl) {
-        localStorage.removeItem("returnUrl")
-        // Only redirect to cart if user is a client
-        if (result.user.role === "client") {
-          navigate(returnUrl)
-        } else {
-          // Non-client users go to their respective dashboards
-          setError("Solo los clientes pueden realizar compras. Redirigiendo a tu panel...")
-          setTimeout(() => {
-            if (result.user.role === "admin") {
-              navigate("/admin")
-            } else if (result.user.role === "employee") {
-              navigate("/employee")
-            }
-          }, 2000)
-        }
-      } else {
-        if (result.user.role === "admin") {
-          navigate("/admin")
-        } else if (result.user.role === "employee") {
-          navigate("/employee")
-        } else if (result.user.role === "client") {
-          navigate("/")
-        }
-      }
-    } else {
-      setError(result.message)
-    }
-
+    // Don't manually navigate - useEffect will handle it
     setLoading(false)
   }
 
@@ -60,10 +40,12 @@ function Login() {
       <div className="w-full max-w-md">
         {/* Logo and Title */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4 shadow-lg">
-            <Book className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Sistema de Librería</h1>
+          {/* Nuevo Logo */}
+          <img 
+            src="/logo-removebg-preview.png" 
+            alt="Luz Morena - Librería de Artículos Escolares" 
+            className="w-80 h-auto mx-auto -mb-14" 
+          />
           <p className="text-gray-600">Ingresa tus credenciales para continuar</p>
         </div>
 
@@ -113,10 +95,10 @@ function Login() {
             </div>
 
             {/* Error Message */}
-            {error && (
+            {authError && (
               <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
                 <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0" />
-                <p className="text-sm text-red-600">{error}</p>
+                <p className="text-sm text-red-600">{authError}</p>
               </div>
             )}
 
@@ -130,6 +112,15 @@ function Login() {
             </button>
           </form>
 
+          {/* Register Link */}
+          <div className="mt-6 text-center">
+            <p className="text-gray-600 text-sm">
+              ¿No tienes cuenta?{" "}
+              <Link to="/register" className="text-blue-600 font-medium hover:underline">
+                Regístrate aquí
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>
