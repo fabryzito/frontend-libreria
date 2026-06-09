@@ -110,7 +110,7 @@ export default function AdminDashboard() {
                       {stats?.completedSales || 0} completadas
                     </Typography>
                   </div>
-                  <ShoppingCartIcon className="text-blue-500" style={{ fontSize: 48 }} />
+                  <ShoppingCartIcon className="text-purple-500" style={{ fontSize: 48 }} />
                 </div>
               </CardContent>
             </Card>
@@ -197,7 +197,7 @@ export default function AdminDashboard() {
                   </Typography>
                   <Typography
                     variant="body2"
-                    className="text-blue-600 cursor-pointer hover:underline"
+                    className="text-purple-600 cursor-pointer hover:underline"
                     onClick={() => navigate("/admin/sales")}
                   >
                     Ver todas
@@ -220,7 +220,7 @@ export default function AdminDashboard() {
                           <TableCell>#{sale.id}</TableCell>
                           <TableCell>{sale.clientName}</TableCell>
                           <TableCell>{sale.date}</TableCell>
-                          <TableCell className="font-semibold text-blue-600">${sale.total.toFixed(2)}</TableCell>
+                          <TableCell className="font-semibold text-purple-600">${sale.total.toFixed(2)}</TableCell>
                           <TableCell>
                             <Chip
                               label={sale.status === "completed" ? "Completado" : "Pendiente"}
@@ -249,7 +249,7 @@ export default function AdminDashboard() {
                   </div>
                   <Typography
                     variant="body2"
-                    className="text-blue-600 cursor-pointer hover:underline"
+                    className="text-purple-600 cursor-pointer hover:underline"
                     onClick={() => navigate("/admin/products")}
                   >
                     Ver todos
@@ -292,11 +292,11 @@ export default function AdminDashboard() {
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6} md={3}>
                 <Card
-                  className="bg-blue-50 hover:bg-blue-100 cursor-pointer transition-colors"
+                  className="bg-purple-50 hover:bg-purple-100 cursor-pointer transition-colors"
                   onClick={() => navigate("/admin/products")}
                 >
                   <CardContent>
-                    <Typography variant="h6" className="font-semibold text-blue-700">
+                    <Typography variant="h6" className="font-semibold text-purple-700">
                       Gestionar Productos
                     </Typography>
                     <Typography variant="body2" color="textSecondary">

@@ -33,11 +33,11 @@ export default function ClientLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AppBar position="static" className="bg-gradient-to-r from-blue-600 to-blue-800">
+      <AppBar position="static" className="bg-gradient-to-r from-purple-600 to-purple-800">
         <Toolbar>
           <StoreIcon className="mr-2" />
           <Typography variant="h6" component="div" className="flex-grow">
-            Librería Online
+            Alkimia
           </Typography>
 
           <Button color="inherit" onClick={() => navigate("/marketplace")} startIcon={<StoreIcon />}>

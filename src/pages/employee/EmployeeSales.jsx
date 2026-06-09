@@ -130,7 +130,7 @@ export default function EmployeeSales() {
                     <TableCell className="font-medium">{sale.userName}</TableCell>
                     <TableCell>{sale.date}</TableCell>
                     <TableCell>{sale.products.reduce((sum, p) => sum + p.quantity, 0)} items</TableCell>
-                    <TableCell className="font-bold text-blue-600">${sale.total.toFixed(2)}</TableCell>
+                    <TableCell className="font-bold text-purple-600">${sale.total.toFixed(2)}</TableCell>
                     <TableCell>{getPaymentMethodLabel(sale.paymentMethod)}</TableCell>
                     <TableCell>
                       <Chip label={getStatusLabel(sale.status)} color={getStatusColor(sale.status)} size="small" />
@@ -177,7 +177,7 @@ export default function EmployeeSales() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Total</p>
-                  <p className="font-bold text-xl text-blue-600">${viewingSale.total.toFixed(2)}</p>
+                  <p className="font-bold text-xl text-purple-600">${viewingSale.total.toFixed(2)}</p>
                 </div>
               </div>
 

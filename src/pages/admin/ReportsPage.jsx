@@ -231,7 +231,7 @@ export default function ReportsPage() {
                       {stats?.totalSales || 0}
                     </Typography>
                   </div>
-                  <ShoppingCartIcon className="text-blue-500" style={{ fontSize: 48 }} />
+                  <ShoppingCartIcon className="text-purple-500" style={{ fontSize: 48 }} />
                 </div>
               </CardContent>
             </Card>
@@ -263,7 +263,7 @@ export default function ReportsPage() {
                     <Typography color="textSecondary" gutterBottom>
                       Venta Promedio
                     </Typography>
-                    <Typography variant="h4" className="font-bold text-blue-600">
+                    <Typography variant="h4" className="font-bold text-purple-600">
                       ${stats?.averageSale.toFixed(2) || 0}
                     </Typography>
                   </div>
@@ -312,7 +312,7 @@ export default function ReportsPage() {
                   {topProducts.map((product, index) => (
                     <TableRow key={product.id} hover>
                       <TableCell>
-                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold">
+                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-purple-100 text-purple-700 font-bold">
                           {index + 1}
                         </div>
                       </TableCell>
@@ -354,7 +354,7 @@ export default function ReportsPage() {
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <div className="flex-1 bg-gray-200 rounded-full h-2">
-                              <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${percentage}%` }}></div>
+                              <div className="bg-purple-600 h-2 rounded-full" style={{ width: `${percentage}%` }}></div>
                             </div>
                             <span className="text-sm font-semibold">{percentage.toFixed(1)}%</span>
                           </div>

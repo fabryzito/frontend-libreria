@@ -36,16 +36,12 @@ function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-indigo-100 p-4">
       <div className="w-full max-w-md">
         {/* Logo and Title */}
         <div className="text-center mb-8">
           {/* Nuevo Logo */}
-          <img 
-            src="/logo-removebg-preview.png" 
-            alt="Luz Morena - Librería de Artículos Escolares" 
-            className="w-80 h-auto mx-auto -mb-14" 
-          />
+        
           <p className="text-gray-600">Ingresa tus credenciales para continuar</p>
         </div>
 
@@ -66,7 +62,7 @@ function Login() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
                   placeholder="tu@email.com"
                   required
                 />
@@ -87,7 +83,7 @@ function Login() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
                   placeholder="••••••••"
                   required
                 />
@@ -106,7 +102,7 @@ function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-purple-600 text-white py-3 rounded-lg font-medium hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Iniciando sesión..." : "Iniciar Sesión"}
             </button>
@@ -116,7 +112,7 @@ function Login() {
           <div className="mt-6 text-center">
             <p className="text-gray-600 text-sm">
               ¿No tienes cuenta?{" "}
-              <Link to="/register" className="text-blue-600 font-medium hover:underline">
+              <Link to="/register" className="text-purple-600 font-medium hover:underline">
                 Regístrate aquí
               </Link>
             </p>

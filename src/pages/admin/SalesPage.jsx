@@ -186,7 +186,7 @@ export default function SalesPage() {
                     <TableCell>{sale.userEmail}</TableCell>
                     <TableCell>{sale.date}</TableCell>
                     <TableCell>{getDeliveryMethodLabel(sale.deliveryMethod)}</TableCell>
-                    <TableCell className="font-bold text-blue-600">${sale.total.toFixed(2)}</TableCell>
+                    <TableCell className="font-bold text-purple600">${sale.total.toFixed(2)}</TableCell>
                     <TableCell>
                       <Chip
                         label={sale.orderStatus || "Sin estado"}
@@ -267,7 +267,7 @@ export default function SalesPage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Total</p>
-                  <p className="font-bold text-xl text-blue-600">${viewingSale.total.toFixed(2)}</p>
+                  <p className="font-bold text-xl text-purple-600">${viewingSale.total.toFixed(2)}</p>
                 </div>
                 {viewingSale.shippingCost > 0 && (
                   <div>

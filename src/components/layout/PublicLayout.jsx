@@ -44,7 +44,13 @@ export default function PublicLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AppBar position="static">
+      <AppBar
+  position="static"
+  sx={{
+    background: "linear-gradient(135deg, #9333ea, #a855f7)",
+    boxShadow: "0 4px 20px rgba(147, 51, 234, 0.4)",
+  }}
+>
         <Toolbar>
           <StoreIcon className="mr-2" />
           <Typography
@@ -53,7 +59,7 @@ export default function PublicLayout({ children }) {
             sx={{ flexGrow: 1, cursor: "pointer" }}
             onClick={() => navigate("/")}
           >
-            Librería Online
+            Alkimia Online Store
           </Typography>
 
           <IconButton color="inherit" onClick={() => navigate("/cart")}>

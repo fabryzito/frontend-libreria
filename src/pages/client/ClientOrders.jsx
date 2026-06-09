@@ -128,7 +128,7 @@ export default function ClientOrders() {
                   </div>
                   <div className="flex items-center gap-4">
                     <Chip label={order.orderStatus} color={getOrderStatusColor(order.orderStatus)} size="small" />
-                    <Typography className="font-bold text-blue-600">${order.total.toFixed(2)}</Typography>
+                    <Typography className="font-bold text-purple-600">${order.total.toFixed(2)}</Typography>
                   </div>
                 </div>
               </AccordionSummary>

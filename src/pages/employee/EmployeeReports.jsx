@@ -85,7 +85,7 @@ export default function EmployeeReports() {
                       {reports?.totalSales || 0}
                     </Typography>
                   </div>
-                  <ShoppingCartIcon className="text-blue-500" style={{ fontSize: 48 }} />
+                  <ShoppingCartIcon className="text-purple-500" style={{ fontSize: 48 }} />
                 </div>
               </CardContent>
             </Card>
@@ -117,7 +117,7 @@ export default function EmployeeReports() {
                     <Typography color="textSecondary" gutterBottom>
                       Venta Promedio
                     </Typography>
-                    <Typography variant="h4" className="font-bold text-blue-600">
+                    <Typography variant="h4" className="font-bold text-purple-600">
                       ${reports?.averageSale.toFixed(2) || 0}
                     </Typography>
                   </div>

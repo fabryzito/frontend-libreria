@@ -63,11 +63,11 @@ function AdminLayout({ children }) {
         <div className="flex flex-col h-full">
           {/* Logo */}
           <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-200">
-            <div className="flex items-center justify-center w-10 h-10 bg-blue-600 rounded-lg">
+            <div className="flex items-center justify-center w-10 h-10 bg-purple-600 rounded-lg">
               <Book className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-gray-900">Librería</h1>
+              <h1 className="text-lg font-bold text-gray-900">Alkimia</h1>
               <p className="text-xs text-gray-500">{user?.role === "admin" ? "Panel Admin" : "Panel Empleado"}</p>
             </div>
           </div>
@@ -85,7 +85,7 @@ function AdminLayout({ children }) {
                       to={item.path}
                       onClick={() => setSidebarOpen(false)}
                       className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
-                        isActive ? "bg-blue-50 text-blue-600" : "text-gray-700 hover:bg-gray-50"
+                        isActive ? " bg-purple-50 text-purple-600" : "text-gray-700 hover:bg-gray-50"
                       }`}
                     >
                       <Icon className="w-5 h-5" />

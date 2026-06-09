@@ -87,14 +87,14 @@ export default function ClientMarketplace() {
     <PublicLayout>
       <div className="space-y-6">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Bienvenido a nuestra Librería</h1>
-          <p className="text-gray-600">Descubre los mejores libros para ti</p>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Bienvenido a Alkimia</h1>
+          <p className="text-gray-600">Descubre las mejoreas prendas a los mejores precios</p>
         </div>
 
         <div className="flex gap-4 mb-6">
           <TextField
             fullWidth
-            placeholder="Buscar libros por nombre, autor o descripción..."
+            placeholder="Buscar Prendas..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyPress={(e) => e.key === "Enter" && handleSearch()}
@@ -117,7 +117,17 @@ export default function ClientMarketplace() {
               ))}
             </Select>
           </FormControl>
-          <Button variant="contained" onClick={handleSearch} style={{ minWidth: 120 }}>
+         <Button
+  variant="contained"
+  onClick={handleSearch}
+  style={{ minWidth: 120 }}
+  sx={{
+    backgroundColor: "#9333ea",
+    "&:hover": {
+      backgroundColor: "#7e22ce",
+    },
+  }}
+>
             Buscar
           </Button>
           <Button variant="outlined" onClick={handleClearFilters}>
@@ -148,7 +158,15 @@ export default function ClientMarketplace() {
                     className="h-64 object-cover"
                   />
                   <CardContent className="flex-grow flex flex-col">
-                    <Chip label={product.categoryName} size="small" color="primary" className="mb-2 w-fit" />
+                  <Chip
+  label={product.categoryName}
+  size="small"
+  sx={{
+    backgroundColor: "#9333ea",
+    color: "white",
+  }}
+  className="mb-2 w-fit"
+/>
                     <Typography variant="h6" component="h2" className="mb-1 font-bold line-clamp-2">
                       {product.name}
                     </Typography>
@@ -159,7 +177,11 @@ export default function ClientMarketplace() {
                       {product.description}
                     </Typography>
                     <div className="flex justify-between items-center mb-2">
-                      <Typography variant="h5" color="primary" className="font-bold">
+                      <Typography
+  variant="h5"
+  className="font-bold"
+  sx={{ color: "#9333ea" }}
+>
                         ${product.price.toFixed(2)}
                       </Typography>
                       <Typography variant="body2" color="textSecondary">
@@ -167,14 +189,20 @@ export default function ClientMarketplace() {
                       </Typography>
                     </div>
                     <Button
-                      variant="contained"
-                      fullWidth
-                      startIcon={<ShoppingCartIcon />}
-                      onClick={() => handleAddToCart(product)}
-                      disabled={product.stock === 0}
-                    >
-                      Agregar al Carrito
-                    </Button>
+  variant="contained"
+  fullWidth
+  startIcon={<ShoppingCartIcon />}
+  onClick={() => handleAddToCart(product)}
+  disabled={product.stock === 0}
+  sx={{
+    backgroundColor: "#9333ea",
+    "&:hover": {
+      backgroundColor: "#7e22ce",
+    },
+  }}
+>
+  Agregar al Carrito
+</Button>
                   </CardContent>
                 </Card>
               </Grid>

@@ -67,7 +67,7 @@ export default function EmployeeDashboard() {
                       {stats?.totalSales || 0}
                     </Typography>
                   </div>
-                  <ShoppingCartIcon className="text-blue-500" style={{ fontSize: 48 }} />
+                  <ShoppingCartIcon className="text-purple-500" style={{ fontSize: 48 }} />
                 </div>
               </CardContent>
             </Card>
@@ -117,7 +117,7 @@ export default function EmployeeDashboard() {
                     <Typography color="textSecondary" gutterBottom>
                       Venta Promedio
                     </Typography>
-                    <Typography variant="h4" className="font-bold text-blue-600">
+                    <Typography variant="h4" className="font-bold text-purple-600">
                       ${stats?.averageSale.toFixed(2) || 0}
                     </Typography>
                   </div>
@@ -135,11 +135,11 @@ export default function EmployeeDashboard() {
             </Typography>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card
-                className="bg-blue-50 hover:bg-blue-100 cursor-pointer transition-colors"
+                className="bg-purple-50 hover:bg-purple-100 cursor-pointer transition-colors"
                 onClick={() => navigate("/employee/sales")}
               >
                 <CardContent>
-                  <Typography variant="h6" className="font-semibold text-blue-700">
+                  <Typography variant="h6" className="font-semibold text-purple-700">
                     Ver Ventas
                   </Typography>
                   <Typography variant="body2" color="textSecondary">

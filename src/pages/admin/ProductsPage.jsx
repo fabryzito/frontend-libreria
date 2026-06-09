@@ -414,7 +414,7 @@ export default function ProductsPage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Precio</p>
-                  <p className="font-semibold text-lg text-blue-600">${viewingProduct.price.toFixed(2)}</p>
+                  <p className="font-semibold text-lg text-purple-600">${viewingProduct.price.toFixed(2)}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Stock Disponible</p>

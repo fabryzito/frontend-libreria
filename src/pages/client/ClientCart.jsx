@@ -21,6 +21,11 @@ import {
   Paper,
   Alert,
   Divider,
+  Radio,
+  RadioGroup,
+  FormControlLabel,
+  FormControl,
+  FormLabel,
 } from "@mui/material"
 import {
   Delete as DeleteIcon,
@@ -38,6 +43,9 @@ export default function ClientCart() {
   const [isOnline, setIsOnline] = useState(true)
   
   const [deliveryMethod, setDeliveryMethod] = useState("home_delivery")
+  // NUEVO ESTADO: Guarda el método de pago seleccionado (vacío por defecto)
+  const [paymentMethod, setPaymentMethod] = useState("") 
+  
   const [deliveryAddress, setDeliveryAddress] = useState({
     street: "",
     city: "",
@@ -73,6 +81,12 @@ export default function ClientCart() {
   const handleCheckout = async () => {
     if (cart.length === 0) {
       showAlert("El carrito está vacío", "error")
+      return
+    }
+
+    // VALIDACIÓN NUEVA: Si no seleccionó método de pago, no lo deja finalizar
+    if (!paymentMethod) {
+      showAlert("Por favor, selecciona un método de pago antes de finalizar tu compra", "error")
       return
     }
 
@@ -115,15 +129,52 @@ export default function ClientCart() {
           product: item.id,
           quantity: item.quantity,
         })),
-        paymentMethod: "credit_card",
-        deliveryMethod, // Include delivery method
-        deliveryAddress: deliveryMethod === "home_delivery" ? deliveryAddress : null, // Include address only for home delivery
-        shippingCost, // Include shipping cost
+        paymentMethod, // Envía el método seleccionado dinámicamente al backend
+        deliveryMethod, 
+        deliveryAddress: deliveryMethod === "home_delivery" ? deliveryAddress : null, 
+        shippingCost, 
       }
 
       const result = await saleService.create(saleData)
 
       if (result.success) {
+        // TRADUCCIÓN DEL MÉTODO PARA EL MENSAJE
+        const labelsPago = {
+          cash: "Efectivo",
+          transfer: "Transferencia Bancaria",
+          credit_card: "Tarjeta de Crédito"
+        }
+
+        // LÓGICA DE WHATSAPP: Construimos el resumen de la compra
+        let resumen = "*📚 Sistema de Gestión - Alkimia*\n";
+        resumen += `*Cliente:* ${user.name || "Cliente Alkimia"}\n`;
+        resumen += "----------------------------------\n";
+        resumen += "*Resumen de mi Compra:*\n\n";
+
+        cart.forEach((item) => {
+          resumen += `• ${item.name} x${item.quantity} - $${(item.price * item.quantity).toFixed(2)}\n`;
+        });
+
+        resumen += "\n----------------------------------\n";
+        resumen += `*Método de Entrega:* ${deliveryMethod === "home_delivery" ? "Envío a Domicilio" : "Retiro en Local"}\n`;
+        if (deliveryMethod === "home_delivery") {
+          resumen += `*Dirección:* ${deliveryAddress.street}, ${deliveryAddress.city}\n`;
+          resumen += `*Envío:* $100.00\n`;
+        }
+        
+        const totalFinal = deliveryMethod === "home_delivery" ? getCartTotal() + 100 : getCartTotal();
+        resumen += `*Método de Pago:* ${labelsPago[paymentMethod]}\n`;
+        resumen += `*Total Final:* $${totalFinal.toFixed(2)}\n`;
+
+        // Codificar texto y redirigir al número indicado
+        const mensajeCodificado = encodeURIComponent(resumen);
+        const numeroTelefono = "543815533148"; 
+        const urlWhatsApp = `https://wa.me/${numeroTelefono}?text=${mensajeCodificado}`;
+        
+        // Abrimos la pestaña de WhatsApp
+        window.open(urlWhatsApp, "_blank");
+
+        // Continuamos con el flujo normal de la app
         showAlert("Compra realizada con éxito. Revisa tu email para el comprobante", "success")
         clearCart()
         setTimeout(() => {
@@ -247,6 +298,48 @@ export default function ClientCart() {
               </Table>
             </TableContainer>
 
+            {/* SECCIÓN NUEVA: MÉTODOS DE PAGO */}
+            <Card className="mt-6">
+              <CardContent className="p-6">
+                <FormControl component="fieldset" fullWidth>
+                  <FormLabel component="legend" style={{ color: '#111827', fontWeight: 'bold', fontSize: '1.125rem', marginBottom: '12px' }}>
+                    Método de Pago *
+                  </FormLabel>
+                  <RadioGroup
+                    aria-label="payment-method"
+                    name="paymentMethod"
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="space-y-3"
+                  >
+                    <label className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                      <Radio value="cash" className="p-0" />
+                      <span className="ml-3">
+                        <Typography variant="body1" className="font-medium">💵 Efectivo</Typography>
+                        <Typography variant="body2" color="textSecondary">Abona de forma presencial al recibir o retirar tu pedido</Typography>
+                      </span>
+                    </label>
+
+                    <label className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                      <Radio value="transfer" className="p-0" />
+                      <span className="ml-3">
+                        <Typography variant="body1" className="font-medium">🏦 Transferencia Bancaria</Typography>
+                        <Typography variant="body2" color="textSecondary">Te enviaremos los datos de nuestra cuenta de inmediato</Typography>
+                      </span>
+                    </label>
+
+                    <label className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                      <Radio value="credit_card" className="p-0" />
+                      <span className="ml-3">
+                        <Typography variant="body1" className="font-medium">💳 Tarjeta de Crédito</Typography>
+                        <Typography variant="body2" color="textSecondary">Paga de forma segura usando tu tarjeta de crédito habitual</Typography>
+                      </span>
+                    </label>
+                  </RadioGroup>
+                </FormControl>
+              </CardContent>
+            </Card>
+
             <Card className="mt-6">
               <CardContent className="p-6">
                 <Typography variant="h6" className="font-bold mb-4">
@@ -313,7 +406,7 @@ export default function ClientCart() {
                         placeholder="Ej: Avenida Principal 123"
                         value={deliveryAddress.street}
                         onChange={(e) => setDeliveryAddress({ ...deliveryAddress, street: e.target.value })}
-                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                       />
                     </div>
 
@@ -327,7 +420,7 @@ export default function ClientCart() {
                           placeholder="Ej: Buenos Aires"
                           value={deliveryAddress.city}
                           onChange={(e) => setDeliveryAddress({ ...deliveryAddress, city: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                         />
                       </div>
                       <div>
@@ -339,7 +432,7 @@ export default function ClientCart() {
                           placeholder="Ej: 1425"
                           value={deliveryAddress.postalCode}
                           onChange={(e) => setDeliveryAddress({ ...deliveryAddress, postalCode: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                         />
                       </div>
                     </div>
@@ -353,7 +446,7 @@ export default function ClientCart() {
                         placeholder="Ej: Argentina"
                         value={deliveryAddress.country}
                         onChange={(e) => setDeliveryAddress({ ...deliveryAddress, country: e.target.value })}
-                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                       />
                     </div>
 
@@ -366,7 +459,7 @@ export default function ClientCart() {
                         value={deliveryAddress.notes || ""}
                         onChange={(e) => setDeliveryAddress({ ...deliveryAddress, notes: e.target.value })}
                         rows={3}
-                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                       />
                     </div>
                   </div>
@@ -406,7 +499,7 @@ export default function ClientCart() {
                     <Typography variant="h6" className="font-bold">
                       Total:
                     </Typography>
-                    <Typography variant="h6" className="font-bold text-blue-600">
+                    <Typography variant="h6" className="font-bold text-purple-600">
                       ${(deliveryMethod === "home_delivery" ? getCartTotal() + 100 : getCartTotal()).toFixed(2)}
                     </Typography>
                   </div>
@@ -419,6 +512,12 @@ export default function ClientCart() {
                   onClick={handleCheckout}
                   disabled={processing || !isOnline}
                   startIcon={<ShoppingBagIcon />}
+                  sx={{
+                    backgroundColor: "#9333ea",
+                    "&:hover": {
+                      backgroundColor: "#7e22ce",
+                    },
+                  }}
                 >
                   {!isOnline ? "Sin conexión a Internet" : processing ? "Procesando..." : "Finalizar Compra"}
                 </Button>
