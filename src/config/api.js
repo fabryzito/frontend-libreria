@@ -1,14 +1,18 @@
-// API Configuration
+// src/api.js
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
+/**
+ * Helper function to handle API requests with credentials (cookies)
+ * Automatically adds /api prefix if missing
+ */
 export const apiRequest = async (endpoint, options = {}) => {
-  // CORRECCIÓN: Si el endpoint no empieza con /api, se lo agregamos
+  // Aseguramos que el endpoint siempre tenga el prefijo /api
   const formattedEndpoint = endpoint.startsWith("/api") ? endpoint : `/api${endpoint}`;
   const url = `${API_BASE_URL}${formattedEndpoint}`;
 
   const config = {
     ...options,
-    credentials: "include",
+    credentials: "include", // Incluye cookies en la petición
     headers: {
       "Content-Type": "application/json",
       ...options.headers,
@@ -17,31 +21,29 @@ export const apiRequest = async (endpoint, options = {}) => {
 
   try {
     const response = await fetch(url, config);
-    // ... resto de tu código igual
 
-    let data
+    let data;
     try {
-      data = await response.json()
+      data = await response.json();
     } catch (e) {
-      // If response is not JSON, create error object
-      data = { success: false, error: response.statusText || "Error desconocido" }
+      data = { success: false, error: response.statusText || "Error al procesar JSON" };
     }
 
     if (!response.ok) {
-      const error = new Error(data.error || data.message || "Error en la petición")
-      error.response = data
-      error.status = response.status
-      throw error
+      const error = new Error(data.error || data.message || "Error en la petición");
+      error.response = data;
+      error.status = response.status;
+      throw error;
     }
 
-    return data
+    return data;
   } catch (error) {
-    console.error("[v0] API Error:", error.message)
+    console.error("[v0] API Error:", error.message);
     return {
       success: false,
       error: error.response?.error || error.message || "Error en la conexión",
-    }
+    };
   }
-}
+};
 
-export { API_BASE_URL }
+export { API_BASE_URL };
