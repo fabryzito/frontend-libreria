@@ -1,21 +1,23 @@
 // API Configuration
-const API_BASE_URL = import.meta.env.VITE_API_URL 
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
-// Helper function to handle API requests with credentials (cookies)
 export const apiRequest = async (endpoint, options = {}) => {
-  const url = `${API_BASE_URL}${endpoint}`
+  // CORRECCIÓN: Si el endpoint no empieza con /api, se lo agregamos
+  const formattedEndpoint = endpoint.startsWith("/api") ? endpoint : `/api${endpoint}`;
+  const url = `${API_BASE_URL}${formattedEndpoint}`;
 
   const config = {
     ...options,
-    credentials: "include", // Include cookies in requests
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       ...options.headers,
     },
-  }
+  };
 
   try {
-    const response = await fetch(url, config)
+    const response = await fetch(url, config);
+    // ... resto de tu código igual
 
     let data
     try {
